@@ -1,6 +1,6 @@
 # Tools, resources, and prompts
 
-Reference for the CheerLights MCP server, version 3.0.0.
+Reference for the CheerLights MCP server, version 3.1.0.
 All data comes from the public CheerLights feed on ThingSpeak, channel 1417.
 Times are UTC in ISO 8601.
 Lists of changes are newest first.
@@ -43,7 +43,11 @@ How often each color was picked across recent changes.
 |---|---|---|---|
 | `sample_size` | integer | 10 to 8000 | 500 |
 
-Returns `sample_size`, `period_start` and `period_end` (the oldest and newest change analyzed), `counts` (picks per color, most picked first), `most_popular`, `least_popular`, and `unique_colors`.
+Returns `sample_size`, `period_start` and `period_end` (the oldest and newest change analyzed), `counts` (picks per color, most picked first), `most_popular`, `least_popular`, `most_popular_colors`, `least_popular_colors`, `not_picked`, and `unique_colors`.
+
+- `most_popular_colors` and `least_popular_colors` list every color tied for the most and the fewest picks, in the order of `counts`.
+- `most_popular` and `least_popular` each name one color. In a tie, `most_popular` is the one picked most recently and `least_popular` is the one last picked longest ago.
+- `least_popular` and `least_popular_colors` count only colors picked at least once. `not_picked` lists the palette colors with no picks in the changes analyzed.
 
 ### `search_colors`
 

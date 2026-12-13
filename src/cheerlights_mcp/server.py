@@ -95,16 +95,24 @@ def create_server(transport: httpx.AsyncBaseTransport | None = None) -> MCPServe
             int, Field(ge=10, le=MAX_RESULTS, description="How many recent changes to analyze")
         ] = 500,
     ) -> ColorStatistics:
-        """How often each color was picked across recent changes, with the most and least popular."""
+        """How often each color was picked across recent changes, with the most and least popular
+        (every color in a tie) and the palette colors not picked."""
         changes = await recent(sample_size)
+        # most_common keeps first-seen order within a tie, and changes are newest first.
         counts = Counter(change.color for change in changes).most_common()
+        most = counts[0][1] if counts else 0
+        fewest = counts[-1][1] if counts else 0
+        picked = dict(counts)
         return ColorStatistics(
             sample_size=len(changes),
             period_start=changes[-1].set_at if changes else None,
             period_end=changes[0].set_at if changes else None,
-            counts=dict(counts),
+            counts=picked,
             most_popular=counts[0][0] if counts else None,
             least_popular=counts[-1][0] if counts else None,
+            most_popular_colors=[color for color, n in counts if n == most],
+            least_popular_colors=[color for color, n in counts if n == fewest],
+            not_picked=[color for color in PALETTE if color not in picked],
             unique_colors=len(counts),
         )
 

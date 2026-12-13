@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cheerlights-mcp"
-version = "3.0.0"
+version = "3.1.0"
 description = "MCP server that lets AI assistants read the live CheerLights color, its history, and statistics"
 authors = [{ name = "CheerLights Community", email = "info@cheerlights.com" }]
 readme = "README.md"

@@ -28,8 +28,22 @@ class ColorStatistics(BaseModel):
     period_start: datetime | None = Field(description="Time of the oldest change analyzed (UTC)")
     period_end: datetime | None = Field(description="Time of the newest change analyzed (UTC)")
     counts: dict[str, int] = Field(description="Picks per color, most picked first")
-    most_popular: str | None = Field(description="The color picked most often")
-    least_popular: str | None = Field(description="The color picked least often")
+    most_popular: str | None = Field(
+        description="The color picked most often; in a tie, the one picked most recently "
+        "(most_popular_colors has them all)"
+    )
+    least_popular: str | None = Field(
+        description="The color picked least often among those picked at least once; in a tie, "
+        "the one last picked longest ago (least_popular_colors has them all)"
+    )
+    most_popular_colors: list[str] = Field(
+        description="Every color tied for the most picks, in the order of counts"
+    )
+    least_popular_colors: list[str] = Field(
+        description="Every color tied for the fewest picks, among colors picked at least once, "
+        "in the order of counts"
+    )
+    not_picked: list[str] = Field(description="Palette colors with no picks in the changes analyzed")
     unique_colors: int = Field(description="Number of different colors picked")
 
 

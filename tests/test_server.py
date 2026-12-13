@@ -91,9 +91,36 @@ async def test_statistics_count_picks_and_cover_the_period() -> None:
     assert data["sample_size"] == 5
     assert data["counts"] == {"red": 2, "green": 1, "oldlace": 1, "purple": 1}
     assert data["most_popular"] == "red"
+    assert data["most_popular_colors"] == ["red"]
+    # green, oldlace, and purple tie with one pick each; newest first, so green was last picked longest ago.
+    assert data["least_popular_colors"] == ["purple", "oldlace", "green"]
+    assert data["least_popular"] == "green"
+    assert data["not_picked"] == ["blue", "cyan", "white", "magenta", "yellow", "orange", "pink"]
     assert data["unique_colors"] == 4
     assert data["period_start"] == "2026-10-27T10:00:00Z"
     assert data["period_end"] == "2026-10-27T10:20:00Z"
+
+
+@pytest.mark.anyio
+async def test_statistics_list_every_color_in_a_tie() -> None:
+    # Oldest first: green and red tie for the most picks, magenta and pink for the fewest.
+    feeds = [
+        {"created_at": f"2026-12-12T10:0{k}:00Z", "entry_id": k + 1, "field1": color, "field2": ""}
+        for k, color in enumerate(["pink", "red", "magenta", "green", "red", "green"])
+    ]
+
+    def tied_thingspeak(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"channel": {"id": 1417}, "feeds": feeds})
+
+    async with client(tied_thingspeak) as c:
+        result = await c.call_tool("analyze_color_statistics", {"sample_size": 10})
+    data = result.structured_content
+    assert data["counts"] == {"green": 2, "red": 2, "magenta": 1, "pink": 1}
+    assert data["most_popular"] == "green"
+    assert data["most_popular_colors"] == ["green", "red"]
+    assert data["least_popular"] == "pink"
+    assert data["least_popular_colors"] == ["magenta", "pink"]
+    assert len(data["not_picked"]) == 7
 
 
 @pytest.mark.anyio
